@@ -1,0 +1,6 @@
+{
+  "name": "Trademarkapply — FSSAI Form C Specimen Editor",
+  "description": "Detailed editable form and 7-page A4 specimen PDF builder for proofreading FSSAI Form C drafts and annexures.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
