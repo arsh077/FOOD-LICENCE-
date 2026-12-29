@@ -8,6 +8,7 @@ import type {
 } from './types/formC';
 import { EDITOR_SECTIONS, createDefaultSpecimen } from './data/defaultSpecimen';
 import { createId, runFormAudit, sanitizeDraftData } from './utils/formCUtils';
+import { downloadSpecimenPdfClient } from './utils/clientPdfExport';
 import { EditorPane } from './components/editor/EditorPane';
 import { PreviewPane } from './components/preview/PreviewPane';
 import { AllDocumentPages } from './components/preview/DocumentPages';
@@ -202,31 +203,11 @@ export default function App() {
     if (isExportingPdf) return;
     setIsExportingPdf(true);
     try {
-      const response = await fetch('/api/export-pdf', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(doc),
-      });
-
-      if (!response.ok) {
-        throw new Error(`Export failed with HTTP ${response.status}`);
-      }
-
-      const blob = await response.blob();
-      const safeNo = (doc.licenseNumber || 'draft').replace(/[^a-zA-Z0-9_-]/g, '');
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `fssai-form-c-specimen-${safeNo || 'draft'}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
-      showToast('7-page selectable vector PDF downloaded.');
-    } catch {
-      showToast('Vector PDF download failed. You can also use Print -> Save as PDF.', 'error');
+      await downloadSpecimenPdfClient(doc);
+      showToast('7-page selectable PDF downloaded.');
+    } catch (err) {
+      console.error('PDF export error:', err);
+      showToast('PDF download failed. Please try Print -> Save as PDF.', 'error');
     } finally {
       setIsExportingPdf(false);
     }
